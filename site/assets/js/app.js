@@ -89,7 +89,7 @@
   var S1 = $('#fassade'), f1 = Film(S1, 0), b1 = $$('.beat', S1), t1 = $('.tag', S1);
   // Drohnenflug ins Fenster (Film 1c): ersetzt Fenster-Standbild + Zoom, endet im Bilderrahmen von Kapitel 2
   var winEl = $('.window', S1), fD = Film(S1, 0, null, winEl), HASD = !!(window.FK_VID || {}).drohne;
-  if (HASD) S1.style.setProperty('--h', '560vh');
+  if (HASD) S1.style.setProperty('--h', '407vh');  // 560vh vor der Beschleunigung (21.11.: Scrollen 50 % schneller)
   function ch1d(p) {
     var A = .6;  // Fassade-Film bis 60 %, danach Drohnenflug
     f1(seg(p, 0, A), 1 + .14 * ease(seg(p, 0, A)));
