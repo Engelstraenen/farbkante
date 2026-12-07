@@ -12,13 +12,13 @@
 
   /* ---------- Bilder: data-img="name" → assets/img/name.webp (mobil -m) ---------- */
   var IMG = window.FK_IMG || {};           // aus img.js: {name:{w,h,png}}
-  function src(name, png) {
-    var m = mobile() ? '-m' : '';
+  function src(name, png, full) {
+    var m = mobile() && !full ? '-m' : '';  // data-zoom: Bilder, in die gezoomt wird, auch am Handy in voller Größe
     return 'assets/img/' + name + m + (png ? '.png' : '.webp') + '?v=' + (IMG._v || 1);
   }
   $$('[data-img]').forEach(function (el) {
     var n = el.getAttribute('data-img');
-    if (IMG[n]) { el.src = src(n, el.hasAttribute('data-png')); }
+    if (IMG[n]) { el.src = src(n, el.hasAttribute('data-png'), el.hasAttribute('data-zoom')); }
     else { el.classList.add('ph'); el.setAttribute('data-ph', n + ' rendert'); el.removeAttribute('src'); }
   });
   // Teile, deren Foto noch fehlt, ganz ausblenden statt Platzhalter zeigen
@@ -69,11 +69,11 @@
     var base = v.getAttribute('data-src'), key = v.getAttribute('data-key') || sec.id;
     if (base && (window.FK_VID || {})[key]) (sec.id === 'fassade' || !('IntersectionObserver' in window) ? function (f) { f(); } : function (f) {
       // spätere Kapitel erst kurz vor dem Hinscrollen laden (schneller erster Aufbau)
-      var o = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); f(); } }, { rootMargin: '150% 0px' }); o.observe(sec);
+      var o = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); f(); } }, { rootMargin: '100% 0px' }); o.observe(sec);
     })(function () {
       var s = document.createElement('source');
-      // volle 2K-Auflösung: Desktop 2560, Handy hochkant 1080x1440-Ausschnitt (-p), Handy quer 1280 (-m)
-      s.src = base + (mobile() ? (innerWidth / innerHeight <= .75 ? '-p' : '-m') : '') + '.mp4?v=' + FK_VID._v; s.type = 'video/mp4'; v.appendChild(s);
+      // Desktop + Handy quer: -d (2560 all-intra), Handy hochkant: -m (1080x1920, eigener 9:16-Ausschnitt)
+      s.src = base + (matchMedia('(max-width: 767px) and (orientation: portrait)').matches ? '-m' : '-d') + '.mp4?v=' + FK_VID._v; s.type = 'video/mp4'; v.appendChild(s);
       v.addEventListener('loadeddata', function () { ok = true; (own ? box : stage).classList.add('has-vid'); });
       v.load(); var pr = v.play && v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {});
     });
